@@ -7,6 +7,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
 <meta name="theme-color" content="#0e0e16"/>
 <title>DayBook</title>
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
+
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;600;700&display=swap');
 
@@ -48,167 +50,82 @@
     flex-direction: column;
   }
 
-  .home-header {
-    padding: 48px 20px 20px;
-    display: flex;
-    align-items: center;
-    gap: 14px;
-  }
+  .home-header { padding: 48px 20px 20px; display: flex; align-items: center; gap: 14px; }
   .home-icon {
     width: 48px; height: 48px;
     background: linear-gradient(135deg, var(--accent), var(--accent2));
-    border-radius: 14px;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 24px;
-    box-shadow: 0 0 24px var(--glow);
-    flex-shrink: 0;
+    border-radius: 14px; display: flex; align-items: center; justify-content: center;
+    font-size: 24px; box-shadow: 0 0 24px var(--glow); flex-shrink: 0;
   }
-  .home-header-text h1 {
-    font-family: var(--font-ui);
-    font-size: 24px;
-    font-weight: 700;
-    letter-spacing: -0.3px;
-  }
-  .home-header-text p { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .home-header-text h1 { font-family: var(--font-ui); font-size: 24px; font-weight: 700; letter-spacing: -0.3px; }
+  .home-header-text p  { color: var(--muted); font-size: 13px; margin-top: 2px; }
 
-  /* add-page row */
-  .add-page-row {
-    display: flex;
-    gap: 8px;
-    padding: 0 16px 16px;
-  }
-  .add-page-input {
-    flex: 1;
-    background: var(--card);
-    border: 1.5px solid var(--border);
-    border-radius: var(--radius);
-    color: var(--text);
-    font-family: var(--font-body);
-    font-size: 15px;
-    padding: 13px 16px;
-    outline: none;
-    transition: border-color 0.15s;
-  }
-  .add-page-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--glow); }
-  .add-page-input::placeholder { color: var(--muted); }
-  .add-page-btn {
-    background: var(--accent);
-    border: none;
-    border-radius: var(--radius);
-    color: #fff;
-    width: 50px;
-    font-size: 26px;
-    cursor: pointer;
-    flex-shrink: 0;
-    display: flex; align-items: center; justify-content: center;
-    box-shadow: 0 0 18px var(--glow);
-    transition: transform 0.15s;
-  }
-  .add-page-btn:active { transform: scale(0.92); }
-
-  /* emoji picker strip */
-  .emoji-strip {
-    display: flex;
-    gap: 6px;
-    padding: 0 16px 14px;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
+  .emoji-strip { display: flex; gap: 6px; padding: 0 16px 14px; overflow-x: auto; scrollbar-width: none; }
   .emoji-strip::-webkit-scrollbar { display: none; }
   .emoji-opt {
-    background: var(--card);
-    border: 1.5px solid var(--border);
-    border-radius: 10px;
-    width: 38px; height: 38px;
-    font-size: 18px;
-    cursor: pointer;
-    display: flex; align-items: center; justify-content: center;
-    flex-shrink: 0;
+    background: var(--card); border: 1.5px solid var(--border); border-radius: 10px;
+    width: 38px; height: 38px; font-size: 18px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
     transition: border-color 0.15s, background 0.15s;
   }
   .emoji-opt.selected { border-color: var(--accent); background: rgba(124,106,247,0.15); }
 
-  .pages-label {
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    color: var(--muted);
-    padding: 0 16px 10px;
+  .add-page-row { display: flex; gap: 8px; padding: 0 16px 16px; }
+  .add-page-input {
+    flex: 1; background: var(--card); border: 1.5px solid var(--border);
+    border-radius: var(--radius); color: var(--text); font-family: var(--font-body);
+    font-size: 15px; padding: 13px 16px; outline: none; transition: border-color 0.15s;
   }
-
-  /* pages list */
-  .pages-list {
-    flex: 1;
-    padding: 0 16px 24px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    overflow-y: auto;
+  .add-page-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--glow); }
+  .add-page-input::placeholder { color: var(--muted); }
+  .add-page-btn {
+    background: var(--accent); border: none; border-radius: var(--radius); color: #fff;
+    width: 50px; font-size: 26px; cursor: pointer; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 18px var(--glow); transition: transform 0.15s;
   }
+  .add-page-btn:active { transform: scale(0.92); }
 
+  .pages-label { font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); padding: 0 16px 10px; }
+
+  .pages-list { flex: 1; padding: 0 16px 24px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; }
+
+  /* card styles */
   .page-card {
-    background: var(--card);
-    border: 1.5px solid var(--border);
-    border-radius: var(--radius);
-    padding: 16px;
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    cursor: pointer;
-    transition: border-color 0.15s, box-shadow 0.15s;
-    position: relative;
+    background: var(--card); border: 1.5px solid var(--border); border-radius: var(--radius);
+    padding: 16px; display: flex; align-items: center; gap: 14px; cursor: pointer;
+    transition: border-color 0.15s, box-shadow 0.15s; position: relative;
   }
   .page-card:active { opacity: 0.85; }
-  .page-card.has-data {
-    border-color: var(--accent);
-    box-shadow: 0 0 20px rgba(124,106,247,0.08);
+  .page-card.has-data { border-color: var(--accent); box-shadow: 0 0 20px rgba(124,106,247,0.08); }
+  .sortable-ghost { opacity: 0.4; } /* SortableJS ghost styling */
+  
+  .drag-handle {
+    color: var(--muted); font-size: 18px; cursor: grab; flex-shrink: 0;
+    padding: 4px; touch-action: none;
   }
+  .drag-handle:active { cursor: grabbing; color: var(--text); }
+
   .page-emoji-bubble {
-    width: 44px; height: 44px;
-    background: var(--surface);
-    border-radius: 12px;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 22px;
-    flex-shrink: 0;
-    border: 1px solid var(--border);
+    width: 44px; height: 44px; background: var(--surface); border-radius: 12px;
+    display: flex; align-items: center; justify-content: center; font-size: 22px;
+    flex-shrink: 0; border: 1px solid var(--border);
   }
   .page-info { flex: 1; min-width: 0; }
-  .page-name {
-    font-family: var(--font-ui);
-    font-size: 16px;
-    font-weight: 600;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
+  .page-name { font-family: var(--font-ui); font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .page-meta { font-size: 12px; color: var(--muted); margin-top: 3px; }
-
+  
   .page-actions { display: flex; gap: 6px; }
-  .page-del-btn {
-    background: none;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    color: var(--muted);
-    width: 32px; height: 32px;
-    font-size: 16px;
-    cursor: pointer;
+  .page-action-btn {
+    background: none; border: 1px solid var(--border); border-radius: 8px; color: var(--muted);
+    width: 32px; height: 32px; font-size: 14px; cursor: pointer;
     display: flex; align-items: center; justify-content: center;
-    transition: color 0.15s, border-color 0.15s;
+    transition: color 0.15s, border-color 0.15s; flex-shrink: 0;
   }
-  .page-del-btn:hover { color: var(--danger); border-color: var(--danger); }
+  .page-action-btn:hover { color: var(--text); border-color: var(--muted); }
+  .page-action-btn.del:hover { color: var(--danger); border-color: var(--danger); }
 
-  .empty-home {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 12px;
-    color: var(--muted);
-    padding: 40px 20px;
-    text-align: center;
-  }
+  .empty-home { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; color: var(--muted); padding: 40px 20px; text-align: center; }
   .empty-home .big-icon { font-size: 52px; opacity: 0.35; }
   .empty-home p { font-size: 14px; line-height: 1.7; }
 
@@ -216,252 +133,143 @@
   #day-screen { background: var(--bg); }
 
   .day-header {
-    display: flex;
-    align-items: center;
-    padding: 16px 16px 12px;
-    background: var(--surface);
-    border-bottom: 1px solid var(--border);
-    gap: 12px;
-    position: sticky; top: 0; z-index: 10;
+    display: flex; align-items: center; padding: 16px 16px 12px;
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    gap: 12px; position: sticky; top: 0; z-index: 10;
   }
   .back-btn {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    width: 38px; height: 38px;
-    display: flex; align-items: center; justify-content: center;
-    cursor: pointer;
-    font-size: 18px;
-    transition: background 0.15s;
-    flex-shrink: 0;
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+    width: 38px; height: 38px; display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 18px; transition: background 0.15s; flex-shrink: 0;
   }
   .back-btn:active { background: var(--border); }
   .day-header-info { flex: 1; min-width: 0; }
-  .day-header-info h2 {
-    font-family: var(--font-ui);
-    font-size: 20px;
-    font-weight: 700;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  }
-  .day-header-info span { font-size: 12px; color: var(--muted); }
+  .day-header-info h2 { font-family: var(--font-ui); font-size: 20px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .clear-day-btn {
-    background: transparent;
-    border: 1px solid var(--danger);
-    color: var(--danger);
-    border-radius: 8px;
-    padding: 6px 10px;
-    font-size: 12px;
-    cursor: pointer;
-    font-family: var(--font-body);
-    transition: background 0.15s;
-    white-space: nowrap;
+    background: transparent; border: 1px solid var(--danger); color: var(--danger);
+    border-radius: 8px; padding: 6px 10px; font-size: 12px; cursor: pointer;
+    font-family: var(--font-body); transition: background 0.15s; white-space: nowrap;
   }
   .clear-day-btn:active { background: rgba(248,113,113,0.1); }
 
-  /* tabs */
   .tabs {
-    display: flex;
-    padding: 12px 16px 0;
-    gap: 6px;
-    background: var(--surface);
-    overflow-x: auto;
-    scrollbar-width: none;
-    border-bottom: 1px solid var(--border);
+    display: flex; padding: 12px 16px 0; gap: 6px; background: var(--surface);
+    overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--border);
   }
   .tabs::-webkit-scrollbar { display: none; }
   .tab-btn {
-    background: transparent;
-    border: 1.5px solid var(--border);
-    color: var(--muted);
-    border-radius: 20px;
-    padding: 7px 14px;
-    font-size: 13px;
-    font-family: var(--font-body);
-    cursor: pointer;
-    white-space: nowrap;
-    transition: all 0.15s;
-    margin-bottom: 10px;
+    background: transparent; border: 1.5px solid var(--border); color: var(--muted);
+    border-radius: 20px; padding: 7px 14px; font-size: 13px; font-family: var(--font-body);
+    cursor: pointer; white-space: nowrap; transition: all 0.15s; margin-bottom: 10px;
   }
-  .tab-btn.active {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: #fff;
-    box-shadow: 0 0 14px var(--glow);
-  }
+  .tab-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 0 14px var(--glow); }
 
-  /* stats bar */
-  .stats-bar {
-    display: flex;
-    gap: 8px;
-    padding: 10px 16px;
-    background: var(--surface);
-    border-bottom: 1px solid var(--border);
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  .stats-bar::-webkit-scrollbar { display: none; }
-  .stat-pill {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 20px;
-    padding: 5px 12px;
-    font-size: 12px;
-    white-space: nowrap;
-    color: var(--muted);
-    display: flex; align-items: center; gap: 5px;
-  }
-  .stat-pill b { color: var(--text); font-weight: 600; }
-
-  /* content */
-  .day-content {
-    flex: 1;
-    padding: 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    overflow-y: auto;
-  }
+  .day-content { flex: 1; padding: 16px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; }
   .section-panel { display: none; flex-direction: column; gap: 12px; }
   .section-panel.active { display: flex; }
-  .section-label {
-    font-size: 11px; font-weight: 600; letter-spacing: 1px;
-    text-transform: uppercase; color: var(--muted); padding: 2px 0;
-  }
+  .section-label { font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); padding: 2px 0; }
 
-  /* input row */
   .add-item-row { display: flex; gap: 8px; align-items: flex-end; }
   .add-item-row textarea {
-    flex: 1;
-    background: var(--card);
-    border: 1.5px solid var(--border);
-    border-radius: var(--radius);
-    color: var(--text);
-    font-family: var(--font-body);
-    font-size: 14px;
-    padding: 12px 14px;
-    resize: none;
-    min-height: 46px;
-    max-height: 120px;
-    outline: none;
-    transition: border-color 0.15s;
-    line-height: 1.5;
+    flex: 1; background: var(--card); border: 1.5px solid var(--border); border-radius: var(--radius);
+    color: var(--text); font-family: var(--font-body); font-size: 14px; padding: 12px 14px;
+    resize: none; min-height: 46px; max-height: 120px; outline: none; transition: border-color 0.15s; line-height: 1.5;
   }
   .add-item-row textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--glow); }
   .add-item-row textarea::placeholder { color: var(--muted); }
   .add-btn {
-    background: var(--accent);
-    border: none;
-    border-radius: 12px;
-    width: 46px; height: 46px;
-    font-size: 22px;
-    color: #fff;
-    cursor: pointer;
-    flex-shrink: 0;
+    background: var(--accent); border: none; border-radius: 12px; width: 46px; height: 46px;
+    font-size: 22px; color: #fff; cursor: pointer; flex-shrink: 0;
     display: flex; align-items: center; justify-content: center;
-    box-shadow: 0 0 16px var(--glow);
-    transition: transform 0.15s;
+    box-shadow: 0 0 16px var(--glow); transition: transform 0.15s;
   }
   .add-btn:active { transform: scale(0.92); }
 
-  /* priority */
   .priority-row { display: flex; gap: 6px; flex-wrap: wrap; }
   .priority-chip {
-    background: transparent;
-    border: 1.5px solid var(--border);
-    color: var(--muted);
-    border-radius: 20px;
-    padding: 4px 10px;
-    font-size: 12px;
-    cursor: pointer;
-    font-family: var(--font-body);
-    transition: all 0.15s;
+    background: transparent; border: 1.5px solid var(--border); color: var(--muted);
+    border-radius: 20px; padding: 4px 10px; font-size: 12px; cursor: pointer;
+    font-family: var(--font-body); transition: all 0.15s;
   }
   .priority-chip.active-high { background: rgba(248,113,113,0.15); border-color: var(--danger); color: var(--danger); }
   .priority-chip.active-med  { background: rgba(251,191,36,0.15);  border-color: var(--yellow); color: var(--yellow); }
   .priority-chip.active-low  { background: rgba(110,231,183,0.15); border-color: var(--green);  color: var(--green); }
   .priority-chip.active-none { background: rgba(124,106,247,0.15); border-color: var(--accent); color: var(--accent2); }
 
-  /* items */
   .items-list { display: flex; flex-direction: column; gap: 8px; }
+
   .note-item {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 12px 14px;
-    display: flex;
-    gap: 10px;
-    align-items: flex-start;
-    animation: slideIn 0.2s ease;
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 12px 10px 12px 8px; display: flex; gap: 8px; align-items: flex-start;
+    animation: slideIn 0.2s ease; transition: border-color 0.15s;
   }
+  .note-item.editing { border-color: var(--accent); box-shadow: 0 0 0 3px var(--glow); }
   @keyframes slideIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
   .note-item.done { opacity: 0.5; }
   .note-item.done .item-text { text-decoration: line-through; color: var(--muted); }
+
   .check-circle {
-    width: 22px; height: 22px;
-    border-radius: 50%;
-    border: 2px solid var(--border);
-    flex-shrink: 0;
-    cursor: pointer;
-    display: flex; align-items: center; justify-content: center;
-    margin-top: 1px;
-    transition: all 0.15s;
-    font-size: 13px;
+    width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--border);
+    flex-shrink: 0; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    margin-top: 2px; transition: all 0.15s; font-size: 13px;
   }
   .check-circle.checked { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 0 10px var(--glow); }
-  .item-text { flex: 1; font-size: 14px; line-height: 1.55; word-break: break-word; white-space: pre-wrap; }
-  .item-meta { display: flex; flex-direction: column; gap: 4px; align-items: flex-end; }
-  .delete-btn {
-    background: none; border: none; color: var(--muted);
-    cursor: pointer; font-size: 18px; padding: 2px; transition: color 0.15s; line-height: 1;
-  }
-  .delete-btn:hover { color: var(--danger); }
-  .item-time { font-size: 10px; color: var(--muted); }
 
-  /* workout */
-  .workout-row { display: grid; grid-template-columns: 1fr 60px 60px auto; gap: 8px; align-items: center; }
+  .item-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+  .item-text { font-size: 14px; line-height: 1.55; word-break: break-word; white-space: pre-wrap; margin-top: 3px; }
+  .item-edit-area {
+    width: 100%; background: transparent; border: none; color: var(--text);
+    font-family: var(--font-body); font-size: 14px; line-height: 1.55;
+    resize: none; outline: none; padding: 0; min-height: 22px;
+  }
+  .item-actions { display: flex; gap: 6px; align-items: center; }
+  .item-btn {
+    background: none; border: 1px solid var(--border); border-radius: 7px;
+    color: var(--muted); cursor: pointer; font-size: 12px; padding: 3px 8px;
+    font-family: var(--font-body); transition: all 0.15s; white-space: nowrap;
+  }
+  .item-btn.save-btn { border-color: var(--accent); color: var(--accent2); }
+  .item-btn.save-btn:hover { background: rgba(124,106,247,0.15); }
+  .item-btn.del-btn:hover  { color: var(--danger); border-color: var(--danger); }
+
+  .workout-row { display: grid; grid-template-columns: 1fr 56px 56px auto; gap: 8px; align-items: center; }
   .workout-row input {
-    background: var(--card); border: 1.5px solid var(--border);
-    border-radius: 10px; color: var(--text); font-family: var(--font-body);
-    font-size: 13px; padding: 10px 12px; outline: none; width: 100%; transition: border-color 0.15s;
+    background: var(--card); border: 1.5px solid var(--border); border-radius: 10px;
+    color: var(--text); font-family: var(--font-body); font-size: 13px; padding: 10px 12px;
+    outline: none; width: 100%; transition: border-color 0.15s;
   }
   .workout-row input:focus { border-color: var(--accent); }
   .workout-row input::placeholder { color: var(--muted); }
   .workout-add-btn {
-    background: var(--accent); border: none; border-radius: 10px;
-    color: #fff; padding: 10px 14px; font-size: 13px; cursor: pointer;
-    font-family: var(--font-body); white-space: nowrap; transition: opacity 0.15s;
+    background: var(--accent); border: none; border-radius: 10px; color: #fff;
+    padding: 10px 12px; font-size: 13px; cursor: pointer; font-family: var(--font-body);
+    white-space: nowrap; transition: opacity 0.15s;
   }
   .workout-add-btn:active { opacity: 0.7; }
-  .workout-item {
-    background: var(--card); border: 1px solid var(--border);
-    border-radius: var(--radius); padding: 12px 14px;
-    display: flex; justify-content: space-between; align-items: center;
-    animation: slideIn 0.2s ease;
-  }
-  .workout-item-left { display: flex; flex-direction: column; gap: 3px; }
-  .workout-exercise { font-size: 14px; font-weight: 500; }
-  .workout-sets { font-size: 12px; color: var(--accent2); }
 
-  /* empty state */
-  .empty-state {
-    display: flex; flex-direction: column; align-items: center;
-    justify-content: center; padding: 36px 20px; gap: 10px; color: var(--muted);
+  .workout-item {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 12px 10px 12px 8px; display: flex; flex-direction: column; gap: 8px;
+    animation: slideIn 0.2s ease; transition: border-color 0.15s;
   }
+  .workout-item.editing { border-color: var(--accent); box-shadow: 0 0 0 3px var(--glow); }
+  .workout-item-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .workout-item-left { display: flex; flex-direction: column; gap: 3px; flex: 1; margin-top: 3px; }
+  .workout-exercise { font-size: 14px; font-weight: 500; }
+  .workout-sets-label { font-size: 12px; color: var(--accent2); }
+  .workout-edit-row { display: grid; grid-template-columns: 1fr 56px 56px; gap: 8px; }
+  .workout-edit-row input {
+    background: var(--surface); border: 1.5px solid var(--accent); border-radius: 8px;
+    color: var(--text); font-family: var(--font-body); font-size: 13px; padding: 7px 10px; outline: none; width: 100%;
+  }
+
+  .empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 36px 20px; gap: 10px; color: var(--muted); }
   .empty-state .empty-icon { font-size: 32px; opacity: 0.4; }
   .empty-state p { font-size: 13px; text-align: center; line-height: 1.6; }
 
-  /* modal */
-  .modal-overlay {
-    display: none; position: fixed; inset: 0;
-    background: rgba(0,0,0,0.7); z-index: 50;
-    align-items: flex-end; justify-content: center;
-  }
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 50; align-items: flex-end; justify-content: center; }
   .modal-overlay.open { display: flex; }
-  .modal {
-    background: var(--surface); border-radius: 20px 20px 0 0;
-    padding: 24px 20px 36px; width: 100%; max-width: 480px;
-    border-top: 1px solid var(--border); animation: slideUp 0.25s ease;
-  }
+  .modal { background: var(--surface); border-radius: 20px 20px 0 0; padding: 24px 20px 36px; width: 100%; max-width: 480px; border-top: 1px solid var(--border); animation: slideUp 0.25s ease; }
   @keyframes slideUp { from { transform:translateY(100%); } to { transform:translateY(0); } }
   .modal h3 { font-family: var(--font-ui); font-size: 18px; margin-bottom: 10px; }
   .modal p { color: var(--muted); font-size: 14px; line-height: 1.6; }
@@ -469,21 +277,18 @@
   .modal-confirm { flex:1; background: var(--danger); border: none; border-radius: 12px; color:#fff; padding:13px; font-size:14px; font-family:var(--font-body); cursor:pointer; font-weight:600; }
   .modal-cancel  { flex:1; background: var(--card); border: 1px solid var(--border); border-radius: 12px; color:var(--text); padding:13px; font-size:14px; font-family:var(--font-body); cursor:pointer; }
 
-  /* toast */
   .toast {
     position: fixed; bottom: 24px; left: 50%;
     transform: translateX(-50%) translateY(80px);
-    background: var(--card); border: 1px solid var(--accent);
-    color: var(--text); padding: 10px 20px; border-radius: 30px;
-    font-size: 13px; z-index: 999; transition: transform 0.25s ease;
-    box-shadow: 0 4px 24px rgba(0,0,0,0.5); white-space: nowrap;
+    background: var(--card); border: 1px solid var(--accent); color: var(--text);
+    padding: 10px 20px; border-radius: 30px; font-size: 13px; z-index: 999;
+    transition: transform 0.25s ease; box-shadow: 0 4px 24px rgba(0,0,0,0.5); white-space: nowrap;
   }
   .toast.show { transform: translateX(-50%) translateY(0); }
 </style>
 </head>
 <body>
 
-<!-- ═══ HOME ═══ -->
 <div id="home" class="screen active">
   <div class="home-header">
     <div class="home-icon">📓</div>
@@ -492,85 +297,39 @@
       <p>Your personal notes hub</p>
     </div>
   </div>
-
-  <!-- emoji picker -->
   <div class="emoji-strip" id="emojiStrip"></div>
-
-  <!-- add input -->
   <div class="add-page-row">
-    <input class="add-page-input" id="pageNameInput" type="text" placeholder="Name your page (e.g. Sunday, Vacation, Push Day…)" maxlength="40"
-      onkeydown="if(event.key==='Enter') addPage()"/>
+    <input class="add-page-input" id="pageNameInput" type="text" placeholder="Name your page (e.g. Sunday, Push Day…)" maxlength="40" onkeydown="if(event.key==='Enter') addPage()"/>
     <button class="add-page-btn" onclick="addPage()">+</button>
   </div>
-
-  <div class="pages-label" id="pagesLabel" style="display:none">Your Pages</div>
+  <div class="pages-label" id="pagesLabel" style="display:none">Your Pages — hold &amp; drag to reorder</div>
   <div class="pages-list" id="pagesList"></div>
 </div>
 
-<!-- ═══ DAY SCREEN ═══ -->
 <div id="day-screen" class="screen">
   <div class="day-header">
     <button class="back-btn" onclick="goHome()">←</button>
     <div class="day-header-info">
       <h2 id="dayTitle"></h2>
-      <span id="daySubtitle"></span>
     </div>
     <button class="clear-day-btn" onclick="openClearModal()">Clear all</button>
   </div>
-
-  <div class="stats-bar" id="statsBar"></div>
-
   <div class="tabs">
-    <button class="tab-btn active" data-tab="todo"      onclick="switchTab('todo',this)">✅ To-Do</button>
-    <button class="tab-btn"        data-tab="reminders" onclick="switchTab('reminders',this)">🔔 Reminders</button>
-    <button class="tab-btn"        data-tab="routine"   onclick="switchTab('routine',this)">🌅 Routine</button>
-    <button class="tab-btn"        data-tab="workout"   onclick="switchTab('workout',this)">💪 Workout</button>
-    <button class="tab-btn"        data-tab="notes"     onclick="switchTab('notes',this)">📝 Notes</button>
+    <button class="tab-btn active" data-tab="routine"  onclick="switchTab('routine',this)">🌅 Routine</button>
+    <button class="tab-btn"        data-tab="workout"  onclick="switchTab('workout',this)">💪 Workout</button>
+    <button class="tab-btn"        data-tab="todo"     onclick="switchTab('todo',this)">✅ To-Do</button>
+    <button class="tab-btn"        data-tab="notes"    onclick="switchTab('notes',this)">📝 Notes</button>
   </div>
-
   <div class="day-content">
-    <!-- TO-DO -->
-    <div id="tab-todo" class="section-panel active">
-      <div class="section-label">Priority</div>
-      <div class="priority-row" id="todo-prio-sel">
-        <button class="priority-chip active-none" data-p="none" onclick="setPrio('todo','none',this)">None</button>
-        <button class="priority-chip" data-p="high" onclick="setPrio('todo','high',this)">🔴 High</button>
-        <button class="priority-chip" data-p="med"  onclick="setPrio('todo','med',this)">🟡 Medium</button>
-        <button class="priority-chip" data-p="low"  onclick="setPrio('todo','low',this)">🟢 Low</button>
-      </div>
-      <div class="add-item-row">
-        <textarea id="todo-input" placeholder="Add a task…" rows="1" onkeydown="handleEnter(event,'todo')"></textarea>
-        <button class="add-btn" onclick="addItem('todo')">+</button>
-      </div>
-      <div class="items-list" id="todo-list"></div>
-    </div>
 
-    <!-- REMINDERS -->
-    <div id="tab-reminders" class="section-panel">
-      <div class="section-label">Priority</div>
-      <div class="priority-row" id="reminders-prio-sel">
-        <button class="priority-chip active-none" data-p="none" onclick="setPrio('reminders','none',this)">None</button>
-        <button class="priority-chip" data-p="high" onclick="setPrio('reminders','high',this)">🔴 High</button>
-        <button class="priority-chip" data-p="med"  onclick="setPrio('reminders','med',this)">🟡 Medium</button>
-        <button class="priority-chip" data-p="low"  onclick="setPrio('reminders','low',this)">🟢 Low</button>
-      </div>
+    <div id="tab-routine" class="section-panel active">
       <div class="add-item-row">
-        <textarea id="reminders-input" placeholder="Add a reminder…" rows="1" onkeydown="handleEnter(event,'reminders')"></textarea>
-        <button class="add-btn" onclick="addItem('reminders')">+</button>
-      </div>
-      <div class="items-list" id="reminders-list"></div>
-    </div>
-
-    <!-- ROUTINE -->
-    <div id="tab-routine" class="section-panel">
-      <div class="add-item-row">
-        <textarea id="routine-input" placeholder="e.g. 7:00 AM – Wake up, stretch 10 mins" rows="1" onkeydown="handleEnter(event,'routine')"></textarea>
+        <textarea id="routine-input" placeholder="e.g. 7:00 AM – Wake up" rows="1" onkeydown="handleEnter(event,'routine')"></textarea>
         <button class="add-btn" onclick="addItem('routine')">+</button>
       </div>
       <div class="items-list" id="routine-list"></div>
     </div>
 
-    <!-- WORKOUT -->
     <div id="tab-workout" class="section-panel">
       <div class="section-label">Add Exercise</div>
       <div class="workout-row">
@@ -582,7 +341,21 @@
       <div class="items-list" id="workout-list"></div>
     </div>
 
-    <!-- NOTES -->
+    <div id="tab-todo" class="section-panel">
+      <div class="section-label">Priority</div>
+      <div class="priority-row" id="todo-prio-sel">
+        <button class="priority-chip active-none" data-p="none" onclick="setPrio('none',this)">None</button>
+        <button class="priority-chip" data-p="high" onclick="setPrio('high',this)">🔴 High</button>
+        <button class="priority-chip" data-p="med"  onclick="setPrio('med',this)">🟡 Medium</button>
+        <button class="priority-chip" data-p="low"  onclick="setPrio('low',this)">🟢 Low</button>
+      </div>
+      <div class="add-item-row">
+        <textarea id="todo-input" placeholder="Add a task…" rows="1" onkeydown="handleEnter(event,'todo')"></textarea>
+        <button class="add-btn" onclick="addItem('todo')">+</button>
+      </div>
+      <div class="items-list" id="todo-list"></div>
+    </div>
+
     <div id="tab-notes" class="section-panel">
       <div class="add-item-row">
         <textarea id="notes-input" placeholder="Anything on your mind…" rows="1" onkeydown="handleEnter(event,'notes')"></textarea>
@@ -593,7 +366,6 @@
   </div>
 </div>
 
-<!-- ═══ MODAL ═══ -->
 <div class="modal-overlay" id="clearModal" onclick="closeClearModal(event)">
   <div class="modal">
     <h3>Clear all entries?</h3>
@@ -616,10 +388,21 @@
   </div>
 </div>
 
+<div class="modal-overlay" id="renamePageModal" onclick="closeRenameModal(event)">
+  <div class="modal">
+    <h3>Rename Page</h3>
+    <input type="text" id="renamePageInput" class="add-page-input" style="width:100%; margin-top:10px; margin-bottom:10px;" placeholder="New name..." />
+    <div class="modal-btn-row">
+      <button class="modal-cancel" onclick="closeRenameModal()">Cancel</button>
+      <button class="modal-confirm" style="background:var(--accent);" onclick="confirmRenamePage()">Save Name</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
-// ── EMOJI OPTIONS ─────────────────────────────────────────────
+// ── EMOJI ─────────────────────────────────────────────────────
 const EMOJIS = ['📓','☀️','🌙','🔥','💪','✈️','🏖️','🎯','📚','🧘','🎉','⚡','🌿','🍕','🎵','🏃','🛒','💊','💼','🎮'];
 let selectedEmoji = '📓';
 
@@ -638,41 +421,105 @@ function buildEmojiStrip() {
   });
 }
 
-// ── PAGE MANAGEMENT ───────────────────────────────────────────
-const TABS = ['todo','reminders','routine','workout','notes'];
+// ── STORAGE ───────────────────────────────────────────────────
+const TABS = ['routine','workout','todo','notes'];
+function getPages()        { try { return JSON.parse(localStorage.getItem('daybook_pages')) || []; } catch { return []; } }
+function savePages(pages)  { localStorage.setItem('daybook_pages', JSON.stringify(pages)); }
+function storKey(pid, tab) { return `daybook_${pid}_${tab}`; }
+function getStorage(key)   { try { return JSON.parse(localStorage.getItem(key)) || []; } catch { return []; } }
+function setStorage(key,v) { localStorage.setItem(key, JSON.stringify(v)); }
 
-function getPages() {
-  try { return JSON.parse(localStorage.getItem('daybook_pages')) || []; } catch { return []; }
+// ── SEED DATA — always force-writes pages & data ──────────────
+function seedData() {
+  const SAT_ID = 'p_saturday';
+  const MON_ID = 'p_monday';
+  const FRI_ID = 'p_friday';
+  const TUE_ID = 'p_tuesday';
+  const THU_ID = 'p_thursday';
+
+  if (localStorage.getItem('daybook_seeded_v5') === '1') return;
+  localStorage.setItem('daybook_seeded_v5', '1');
+
+  const existingPages = getPages().filter(p => ![SAT_ID,MON_ID,FRI_ID,TUE_ID,THU_ID].includes(p.id));
+  const seedPages = [
+    { id: SAT_ID, name: 'Saturday',  emoji: '☀️' },
+    { id: SAT_ID, name: 'Sunday',    emoji: '🏖️' },
+    { id: MON_ID, name: 'Monday',    emoji: '🌙' },
+    { id: FRI_ID, name: 'Friday',    emoji: '🔥' },
+    { id: TUE_ID, name: 'Tuesday',   emoji: '⚡' },
+    { id: THU_ID, name: 'Thursday',  emoji: '🎯' },
+  ];
+  savePages([...seedPages, ...existingPages]);
+
+  setStorage(storKey(SAT_ID,'routine'), [
+    { text:'wake up at 7',                  done:false, time:'' },
+    { text:'brush + ice',                   done:false, time:'' },
+    { text:'water + morning food',          done:false, time:'' },
+    { text:'7:30 - 9 run',                  done:false, time:'' },
+    { text:'9-10 workout',                  done:false, time:'' },
+    { text:'10 - 11 breakfast',             done:false, time:'' },
+    { text:'11 - 12 shave + shower + minox',done:false, time:'' },
+    { text:'12 - 1:30 work',               done:false, time:'' },
+    { text:'1:30 - 3 work',                done:false, time:'' },
+    { text:'3 - 5 lunch',                  done:false, time:'' },
+    { text:'5 - 8 study',                  done:false, time:'' },
+    { text:'8 - 9 rest',                   done:false, time:'' },
+    { text:'9-10 work',                    done:false, time:'' },
+    { text:'10 - 11 dinner',               done:false, time:'' },
+    { text:'12 tay sleep',                 done:false, time:'' },  ]);
+
+  setStorage(storKey(SAT_ID,'workout'), [
+    { exercise:'Lat pull down BBLR', sets:'4', reps:'12', time:'' },
+    { exercise:'Situps',             sets:'4', reps:'12', time:'' },
+    { exercise:'Fore Arms',          sets:'4', reps:'10', time:'' },
+    { exercise:'SW',                 sets:'1', reps:'NA', time:'' },
+    { exercise:'HITT',               sets:'1', reps:'1',  time:'' },
+    { exercise:'Kegal',              sets:'1', reps:'1',  time:'' },
+    { exercise:'L pull red',         sets:'3', reps:'8',  time:'' },
+    { exercise:'Calves',             sets:'2', reps:'30', time:'' },
+    { exercise:'Hammer curls bg',    sets:'3', reps:'8',  time:'' },
+    { exercise:'Lunges',             sets:'2', reps:'20', time:'' },
+  ]);
+
+  setStorage(storKey(MON_ID,'routine'), [
+    { text:'Wake up at 6:30',       done:false, time:'' },
+    { text:'Brush + Water + MF',    done:false, time:'' },
+    { text:'Review PV Soiling Data:\n[IMG:Screenshot 2025-09-16 223717.jpg]', done:false, time:'' },
+    { text:'7:30 to 4 university',  done:false, time:'' },
+    { text:'4-5 shower + minox',    done:false, time:'' },
+    { text:'5-6 lunch',             done:false, time:'' },
+    { text:'6-7 rest',              done:false, time:'' },
+    { text:'7-8 workout',           done:false, time:'' },
+    { text:'8-9:30 study',          done:false, time:'' },
+    { text:'9.30-11 work',          done:false, time:'' },
+    { text:'11-12 dinner + rest',   done:false, time:'' },
+    { text:'12 tay sleep',          done:false, time:'' },  ]);
 }
-function savePages(pages) { localStorage.setItem('daybook_pages', JSON.stringify(pages)); }
-function storKey(pageId, tab) { return `daybook_${pageId}_${tab}`; }
 
+// ── HOME & PAGE MANAGEMENT ─────────────────────────────────────
 function addPage() {
   const input = document.getElementById('pageNameInput');
-  const name = input.value.trim();
+  const name  = input.value.trim();
   if (!name) { showToast('Enter a page name first'); return; }
   const pages = getPages();
-  const id = 'p_' + Date.now();
-  pages.push({ id, name, emoji: selectedEmoji });
+  pages.push({ id: 'p_' + Date.now(), name, emoji: selectedEmoji });
   savePages(pages);
   input.value = '';
   buildHome();
   showToast('Page created ✓');
 }
 
-function deletePage(pageId) {
-  pendingDeletePageId = pageId;
-  const pages = getPages();
-  const page = pages.find(p => p.id === pageId);
-  document.getElementById('deletePageName').textContent = page ? page.name : '';
+// Delete Logic
+let pendingDeletePageId = null;
+function deletePage(id) {
+  pendingDeletePageId = id;
+  const p = getPages().find(p => p.id === id);
+  document.getElementById('deletePageName').textContent = p ? p.name : '';
   document.getElementById('deletePageModal').classList.add('open');
 }
-
-let pendingDeletePageId = null;
 function confirmDeletePage() {
   if (!pendingDeletePageId) return;
-  const pages = getPages().filter(p => p.id !== pendingDeletePageId);
-  savePages(pages);
+  savePages(getPages().filter(p => p.id !== pendingDeletePageId));
   TABS.forEach(t => localStorage.removeItem(storKey(pendingDeletePageId, t)));
   pendingDeletePageId = null;
   closeDeletePageModal();
@@ -680,8 +527,34 @@ function confirmDeletePage() {
   showToast('Page deleted');
 }
 function closeDeletePageModal(e) {
-  if (!e || e.target.id === 'deletePageModal')
-    document.getElementById('deletePageModal').classList.remove('open');
+  if (!e || e.target.id === 'deletePageModal') document.getElementById('deletePageModal').classList.remove('open');
+}
+
+// Rename Logic
+let pendingRenameId = null;
+function openRenameModal(id, currentName) {
+  pendingRenameId = id;
+  const input = document.getElementById('renamePageInput');
+  input.value = currentName;
+  document.getElementById('renamePageModal').classList.add('open');
+  input.focus();
+}
+function closeRenameModal(e) {
+  if (!e || e.target.id === 'renamePageModal') document.getElementById('renamePageModal').classList.remove('open');
+}
+function confirmRenamePage() {
+  const newName = document.getElementById('renamePageInput').value.trim();
+  if (newName && pendingRenameId) {
+    const pages = getPages();
+    const pageIndex = pages.findIndex(p => p.id === pendingRenameId);
+    if (pageIndex !== -1) {
+      pages[pageIndex].name = newName;
+      savePages(pages);
+      buildHome();
+      showToast('Page renamed ✓');
+    }
+  }
+  closeRenameModal();
 }
 
 function buildHome() {
@@ -692,60 +565,71 @@ function buildHome() {
   list.innerHTML = '';
 
   if (pages.length === 0) {
-    list.innerHTML = `<div class="empty-home">
-      <div class="big-icon">📓</div>
-      <p>No pages yet.<br>Type a name above and hit <b>+</b> to create your first page.</p>
-    </div>`;
+    list.innerHTML = `<div class="empty-home"><div class="big-icon">📓</div><p>No pages yet.<br>Type a name above and hit <b>+</b> to create your first page.</p></div>`;
     return;
   }
 
   pages.forEach(page => {
-    const totalItems = TABS.reduce((s, t) => s + getStorage(storKey(page.id, t)).length, 0);
+    const totalItems = TABS.reduce((s,t) => s + getStorage(storKey(page.id,t)).length, 0);
     const card = document.createElement('div');
     card.className = 'page-card' + (totalItems > 0 ? ' has-data' : '');
+    card.dataset.id = page.id;
     card.innerHTML = `
+      <div class="drag-handle" title="Hold to drag">⠿</div>
       <div class="page-emoji-bubble">${page.emoji}</div>
       <div class="page-info">
         <div class="page-name">${escHtml(page.name)}</div>
-        <div class="page-meta">${totalItems} item${totalItems !== 1 ? 's' : ''}</div>
+        <div class="page-meta">${totalItems} item${totalItems!==1?'s':''}</div>
       </div>
       <div class="page-actions">
-        <button class="page-del-btn" title="Delete page">🗑</button>
+        <button class="page-action-btn edit-btn" title="Rename page">✏️</button>
+        <button class="page-action-btn del" title="Delete page">🗑</button>
       </div>`;
-    card.querySelector('.page-del-btn').onclick = e => { e.stopPropagation(); deletePage(page.id); };
-    card.onclick = () => openPage(page.id, page.name, page.emoji);
+
+    card.querySelector('.del').onclick = e => { e.stopPropagation(); deletePage(page.id); };
+    card.querySelector('.edit-btn').onclick = e => { e.stopPropagation(); openRenameModal(page.id, page.name); };
+    card.onclick = e => {
+      if (e.target.closest('.page-actions') || e.target.closest('.drag-handle')) return;
+      openPage(page.id, page.name, page.emoji);
+    };
+
     list.appendChild(card);
+  });
+
+  // Init SortableJS for Pages
+  new Sortable(list, {
+    handle: '.drag-handle',
+    animation: 150,
+    onEnd: function (evt) {
+      const pgs = getPages();
+      const [moved] = pgs.splice(evt.oldIndex, 1);
+      pgs.splice(evt.newIndex, 0, moved);
+      savePages(pgs);
+    }
   });
 }
 
 // ── PAGE SCREEN ───────────────────────────────────────────────
 let currentPageId = null;
-let currentPrio = { todo: 'none', reminders: 'none' };
+let currentPrio   = 'none';
 
 function openPage(id, name, emoji) {
   currentPageId = id;
-  document.getElementById('dayTitle').textContent = emoji + ' ' + name;
+  document.getElementById('dayTitle').textContent     = emoji + ' ' + name;
   document.getElementById('clearPageName').textContent = name;
-  currentPrio = { todo: 'none', reminders: 'none' };
-  ['todo','reminders'].forEach(t => {
-    document.querySelectorAll(`#${t}-prio-sel .priority-chip`).forEach(c => {
-      c.className = 'priority-chip' + (c.dataset.p === 'none' ? ' active-none' : '');
-    });
+  currentPrio = 'none';
+  document.querySelectorAll('#todo-prio-sel .priority-chip').forEach(c => {
+    c.className = 'priority-chip' + (c.dataset.p === 'none' ? ' active-none' : '');
   });
-  switchTab('todo', document.querySelector('.tab-btn[data-tab="todo"]'));
+  switchTab('routine', document.querySelector('.tab-btn[data-tab="routine"]'));
   renderAll();
   show('day-screen'); hide('home');
 }
 
-function goHome() {
-  buildHome();
-  show('home'); hide('day-screen');
-}
-
+function goHome() { buildHome(); show('home'); hide('day-screen'); }
 function show(id) { document.getElementById(id).classList.add('active'); }
 function hide(id) { document.getElementById(id).classList.remove('active'); }
 
-// ── TABS ──────────────────────────────────────────────────────
 function switchTab(name, btnEl) {
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
   document.querySelectorAll('.section-panel').forEach(p => p.classList.remove('active'));
@@ -753,36 +637,68 @@ function switchTab(name, btnEl) {
   document.getElementById('tab-' + name).classList.add('active');
 }
 
-// ── RENDER ────────────────────────────────────────────────────
-function renderAll() { TABS.forEach(t => t === 'workout' ? renderWorkout() : renderItems(t)); updateStats(); }
+// ── RENDER & SORTABLE ITEMS ───────────────────────────────────
+function renderAll() { TABS.forEach(t => t === 'workout' ? renderWorkout() : renderItems(t)); }
+
+function makeListSortable(containerId, tabName) {
+  const el = document.getElementById(containerId);
+  new Sortable(el, {
+    handle: '.drag-handle',
+    animation: 150,
+    onEnd: function(evt) {
+      const list = getStorage(storKey(currentPageId, tabName));
+      const [moved] = list.splice(evt.oldIndex, 1);
+      list.splice(evt.newIndex, 0, moved);
+      setStorage(storKey(currentPageId, tabName), list);
+    }
+  });
+}
 
 function renderItems(tab) {
-  const list = getStorage(storKey(currentPageId, tab));
+  const list      = getStorage(storKey(currentPageId, tab));
   const container = document.getElementById(tab + '-list');
   container.innerHTML = '';
   if (list.length === 0) {
     container.innerHTML = `<div class="empty-state"><div class="empty-icon">${tabEmoji(tab)}</div><p>Nothing here yet.<br>Add your first entry above!</p></div>`;
     return;
   }
-  const checkable = ['todo','reminders','routine'].includes(tab);
+  const checkable = ['routine','todo'].includes(tab);
   list.forEach((item, i) => {
     const el = document.createElement('div');
     el.className = 'note-item' + (item.done ? ' done' : '');
+    el.id = `item-${tab}-${i}`;
     const checkHtml = checkable
       ? `<div class="check-circle ${item.done?'checked':''}" onclick="toggleDone('${tab}',${i})">${item.done?'✓':''}</div>`
-      : `<div style="width:7px;height:7px;border-radius:50%;background:transparent;flex-shrink:0;margin-top:8px"></div>`;
-    el.innerHTML = `${checkHtml}
-      <span class="item-text">${escHtml(item.text)}</span>
-      <div class="item-meta">
-        <button class="delete-btn" onclick="deleteItem('${tab}',${i})">×</button>
-        <span class="item-time">${item.time||''}</span>
+      : '';
+    
+    // Convert [IMG:...] tags safely
+    let safeText = escHtml(item.text).replace(/\[IMG:(.+?)\]/g, '<img src="$1" style="width:100%; border-radius:8px; margin-top:8px; display:block; border: 1px solid var(--border);">');
+
+    el.innerHTML = `
+      <div class="drag-handle" style="font-size:14px; padding-top:2px;">⠿</div>
+      ${checkHtml}
+      <div class="item-body">
+        <div class="item-text">${safeText}</div>
+        <div class="item-actions" style="display:none">
+          <textarea class="item-edit-area"></textarea>
+          <div style="display:flex;gap:6px">
+            <button class="item-btn save-btn" onclick="saveEdit('${tab}',${i})">Save</button>
+            <button class="item-btn" onclick="cancelEdit('${tab}',${i})">Cancel</button>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;gap:4px;flex-shrink:0;margin-top:2px">
+        <button class="item-btn" onclick="startEdit('${tab}',${i})">✏️</button>
+        <button class="item-btn del-btn" onclick="deleteItem('${tab}',${i})">🗑</button>
       </div>`;
     container.appendChild(el);
   });
+
+  makeListSortable(tab + '-list', tab);
 }
 
 function renderWorkout() {
-  const list = getStorage(storKey(currentPageId, 'workout'));
+  const list      = getStorage(storKey(currentPageId, 'workout'));
   const container = document.getElementById('workout-list');
   container.innerHTML = '';
   if (list.length === 0) {
@@ -792,98 +708,149 @@ function renderWorkout() {
   list.forEach((item, i) => {
     const el = document.createElement('div');
     el.className = 'workout-item';
-    el.innerHTML = `<div class="workout-item-left">
-      <span class="workout-exercise">${escHtml(item.exercise)}</span>
-      <span class="workout-sets">${item.sets} sets × ${item.reps} reps</span>
-    </div>
-    <button class="delete-btn" onclick="deleteItem('workout',${i})" style="font-size:18px">×</button>`;
+    el.id = `item-workout-${i}`;
+    el.innerHTML = `
+      <div class="workout-item-top">
+        <div class="drag-handle" style="font-size:14px; padding-top:4px;">⠿</div>
+        <div class="workout-item-left">
+          <span class="workout-exercise">${escHtml(item.exercise)}</span>
+          <span class="workout-sets-label">${item.sets} sets × ${item.reps} reps</span>
+        </div>
+        <div style="display:flex;gap:4px;flex-shrink:0">
+          <button class="item-btn" onclick="startWorkoutEdit(${i})">✏️</button>
+          <button class="item-btn del-btn" onclick="deleteItem('workout',${i})">🗑</button>
+        </div>
+      </div>
+      <div class="workout-edit-row" style="display:none; margin-top:8px;">
+        <input type="text"   class="wo-edit-name" value="${escHtml(item.exercise)}" placeholder="Exercise"/>
+        <input type="number" class="wo-edit-sets" value="${escHtml(item.sets)}"     placeholder="Sets"/>
+        <input type="text"   class="wo-edit-reps" value="${escHtml(item.reps)}"     placeholder="Reps"/>
+      </div>
+      <div class="workout-edit-actions" style="display:none;gap:6px; margin-top:8px;">
+        <button class="item-btn save-btn" onclick="saveWorkoutEdit(${i})">Save</button>
+        <button class="item-btn" onclick="cancelWorkoutEdit(${i})">Cancel</button>
+      </div>`;
     container.appendChild(el);
   });
+
+  makeListSortable('workout-list', 'workout');
 }
+
+// ── EDIT ──────────────────────────────────────────────────────
+function startEdit(tab, i) {
+  const el       = document.getElementById(`item-${tab}-${i}`);
+  const textEl   = el.querySelector('.item-text');
+  const actEl    = el.querySelector('.item-actions');
+  const editArea = el.querySelector('.item-edit-area');
+  const list     = getStorage(storKey(currentPageId, tab));
+  editArea.value = list[i].text;
+  textEl.style.display = 'none';
+  actEl.style.display  = 'flex';
+  actEl.style.flexDirection = 'column';
+  actEl.style.gap = '6px';
+  el.classList.add('editing');
+  editArea.style.height = 'auto';
+  editArea.style.height = Math.min(editArea.scrollHeight, 120) + 'px';
+  editArea.addEventListener('input', function(){ this.style.height='auto'; this.style.height=Math.min(this.scrollHeight,120)+'px'; });
+  editArea.focus();
+}
+function saveEdit(tab, i) {
+  const el       = document.getElementById(`item-${tab}-${i}`);
+  const editArea = el.querySelector('.item-edit-area');
+  const newText  = editArea.value.trim();
+  if (!newText) { showToast('Cannot be empty'); return; }
+  const list = getStorage(storKey(currentPageId, tab));
+  list[i].text = newText;
+  setStorage(storKey(currentPageId, tab), list);
+  renderItems(tab);
+  showToast('Saved ✓');
+}
+function cancelEdit(tab, i) { renderItems(tab); }
+
+function startWorkoutEdit(i) {
+  const el = document.getElementById(`item-workout-${i}`);
+  el.querySelector('.workout-edit-row').style.display   = 'grid';
+  const actEl = el.querySelector('.workout-edit-actions');
+  actEl.style.display = 'flex';
+  el.classList.add('editing');
+  el.querySelector('.wo-edit-name').focus();
+}
+function saveWorkoutEdit(i) {
+  const el   = document.getElementById(`item-workout-${i}`);
+  const name = el.querySelector('.wo-edit-name').value.trim();
+  const sets = el.querySelector('.wo-edit-sets').value.trim();
+  const reps = el.querySelector('.wo-edit-reps').value.trim();
+  if (!name||!sets||!reps) { showToast('Fill all fields'); return; }
+  const list = getStorage(storKey(currentPageId, 'workout'));
+  list[i] = { ...list[i], exercise:name, sets, reps };
+  setStorage(storKey(currentPageId, 'workout'), list);
+  renderWorkout();
+  showToast('Saved ✓');
+}
+function cancelWorkoutEdit(i) { renderWorkout(); }
 
 // ── ADD / DELETE ──────────────────────────────────────────────
 function addItem(tab) {
-  const inp = document.getElementById(tab + '-input');
+  const inp  = document.getElementById(tab + '-input');
   const text = inp.value.trim();
   if (!text) return;
-  const list = getStorage(storKey(currentPageId, tab));
-  const entry = { text, done: false, time: nowTime() };
-  if (tab === 'todo' || tab === 'reminders') entry.prio = currentPrio[tab] || 'none';
+  const list  = getStorage(storKey(currentPageId, tab));
+  const entry = { text, done:false, time:nowTime() };
+  if (tab === 'todo') entry.prio = currentPrio;
   list.push(entry);
   setStorage(storKey(currentPageId, tab), list);
   inp.value = ''; inp.style.height = 'auto';
-  renderItems(tab); updateStats(); showToast('Added ✓');
+  renderItems(tab);
+  showToast('Added ✓');
 }
-
 function addWorkout() {
-  const ex = document.getElementById('wo-exercise').value.trim();
+  const ex   = document.getElementById('wo-exercise').value.trim();
   const sets = document.getElementById('wo-sets').value.trim();
   const reps = document.getElementById('wo-reps').value.trim();
-  if (!ex || !sets || !reps) { showToast('Fill all fields'); return; }
-  const list = getStorage(storKey(currentPageId, 'workout'));
-  list.push({ exercise: ex, sets, reps, time: nowTime() });
-  setStorage(storKey(currentPageId, 'workout'), list);
+  if (!ex||!sets||!reps) { showToast('Fill all fields'); return; }
+  const list = getStorage(storKey(currentPageId,'workout'));
+  list.push({ exercise:ex, sets, reps, time:nowTime() });
+  setStorage(storKey(currentPageId,'workout'), list);
   document.getElementById('wo-exercise').value = '';
-  document.getElementById('wo-sets').value = '';
-  document.getElementById('wo-reps').value = '';
-  renderWorkout(); updateStats(); showToast('Exercise added 💪');
+  document.getElementById('wo-sets').value     = '';
+  document.getElementById('wo-reps').value     = '';
+  renderWorkout();
+  showToast('Exercise added 💪');
 }
-
 function deleteItem(tab, i) {
   const list = getStorage(storKey(currentPageId, tab));
   list.splice(i, 1);
   setStorage(storKey(currentPageId, tab), list);
   tab === 'workout' ? renderWorkout() : renderItems(tab);
-  updateStats();
 }
-
 function toggleDone(tab, i) {
   const list = getStorage(storKey(currentPageId, tab));
   list[i].done = !list[i].done;
   setStorage(storKey(currentPageId, tab), list);
-  renderItems(tab); updateStats();
+  renderItems(tab);
 }
 
 // ── PRIORITY ─────────────────────────────────────────────────
-function setPrio(tab, prio, el) {
-  currentPrio[tab] = prio;
+function setPrio(prio, el) {
+  currentPrio = prio;
   const map = { none:'active-none', high:'active-high', med:'active-med', low:'active-low' };
-  document.querySelectorAll(`#${tab}-prio-sel .priority-chip`).forEach(c => {
-    c.className = 'priority-chip' + (c.dataset.p === prio ? ' ' + map[prio] : '');
+  document.querySelectorAll('#todo-prio-sel .priority-chip').forEach(c => {
+    c.className = 'priority-chip' + (c.dataset.p === prio ? ' '+map[prio] : '');
   });
 }
 
-// ── STATS ─────────────────────────────────────────────────────
-function updateStats() {
-  const todo  = getStorage(storKey(currentPageId,'todo'));
-  const rem   = getStorage(storKey(currentPageId,'reminders'));
-  const wo    = getStorage(storKey(currentPageId,'workout'));
-  const notes = getStorage(storKey(currentPageId,'notes'));
-  const rout  = getStorage(storKey(currentPageId,'routine'));
-  const doneTodo = todo.filter(i => i.done).length;
-  document.getElementById('statsBar').innerHTML = `
-    <div class="stat-pill">✅ <b>${doneTodo}/${todo.length}</b> done</div>
-    <div class="stat-pill">🔔 <b>${rem.length}</b> reminders</div>
-    <div class="stat-pill">🌅 <b>${rout.length}</b> routine</div>
-    <div class="stat-pill">💪 <b>${wo.length}</b> exercises</div>
-    <div class="stat-pill">📝 <b>${notes.length}</b> notes</div>`;
-  document.getElementById('daySubtitle').textContent = `${todo.length} task${todo.length!==1?'s':''} · ${doneTodo} done`;
-}
-
-// ── CLEAR MODAL ───────────────────────────────────────────────
-function openClearModal()  { document.getElementById('clearModal').classList.add('open'); }
+// ── CLEAR ─────────────────────────────────────────────────────
+function openClearModal()   { document.getElementById('clearModal').classList.add('open'); }
 function closeClearModal(e) { if(!e||e.target.id==='clearModal') document.getElementById('clearModal').classList.remove('open'); }
 function confirmClear() {
-  TABS.forEach(t => localStorage.removeItem(storKey(currentPageId, t)));
+  TABS.forEach(t => localStorage.removeItem(storKey(currentPageId,t)));
   closeClearModal(); renderAll(); showToast('Cleared 🗑️');
 }
 
 // ── UTILS ─────────────────────────────────────────────────────
-function getStorage(key)    { try { return JSON.parse(localStorage.getItem(key)) || []; } catch { return []; } }
-function setStorage(key, v) { localStorage.setItem(key, JSON.stringify(v)); }
 function nowTime()          { return new Date().toLocaleTimeString('en',{hour:'2-digit',minute:'2-digit'}); }
 function escHtml(s)         { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
-function tabEmoji(t)        { return {todo:'✅',reminders:'🔔',routine:'🌅',workout:'💪',notes:'📝'}[t]||'📌'; }
+function tabEmoji(t)        { return {routine:'🌅',workout:'💪',todo:'✅',notes:'📝'}[t]||'📌'; }
 function handleEnter(e,tab) { if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();addItem(tab);} }
 
 let toastTimer;
@@ -903,6 +870,7 @@ document.querySelectorAll('textarea').forEach(ta => {
 
 // ── INIT ──────────────────────────────────────────────────────
 buildEmojiStrip();
+seedData();
 buildHome();
 </script>
 </body>
